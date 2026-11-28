@@ -258,3 +258,6 @@ a.chip.cat.active { background: var(--primary); border-color: var(--primary); co
 .pay-req p { margin: 6px 0 0; }
 a.chip.pay { background: var(--primary); color: var(--on-primary); text-decoration: none; border-color: var(--primary); }
 .stat.zero b { color: var(--danger); }
+
+/* واجهة المدرس: إخفاء أقسام المنصة وحاجات الطلاب */
+.teacher-view .no-teacher, .teacher-view #mascot { display: none !important; }

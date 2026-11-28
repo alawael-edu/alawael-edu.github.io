@@ -245,8 +245,18 @@ function renderHeader(ctx, active) {
   const el = $('#site-header');
   if (!el) return;
   const role = ctx && ctx.profile ? ctx.profile.role : null;
-  const links = [['index.html', 'الرئيسية', 'home']];
-  if (ctx && ctx.user) {
+  const isTeacher = role === 'teacher';
+  const links = isTeacher ? [] : [['index.html', 'الرئيسية', 'home']];
+  if (isTeacher) {
+    /* واجهة المدرس: لوحته بس + الرئيسية (المحاضرات التعريفية) */
+    links.push(['teacher.html#lectures', '🎬 محاضراتي', 'teacher']);
+    links.push(['teacher.html#students', '👥 طلابي', 't-students']);
+    links.push(['teacher.html#exams', '📝 الامتحانات', 't-exams']);
+    links.push(['teacher.html#chat', '💬 الرسائل', 't-chat']);
+    links.push(['teacher.html#payments', '💳 طلبات الدفع', 't-payments']);
+    links.push(['teacher.html#codes', '🔑 الأكواد', 't-codes']);
+    links.push(['index.html', 'الرئيسية (المحاضرات التعريفية)', 'home']);
+  } else if (ctx && ctx.user) {
     links.push(['my-subjects.html', 'موادي', 'subjects']);
     links.push(['redeem.html', 'تفعيل كود', 'redeem']);
     if (role === 'teacher' || role === 'admin') links.push(['teacher.html', 'لوحة المدرس', 'teacher']);
@@ -255,9 +265,9 @@ function renderHeader(ctx, active) {
     links.push(['login.html', 'تسجيل دخول', 'login']);
     links.push(['signup.html', 'حساب جديد', 'signup']);
   }
-  STAGES.forEach((s) => links.push(['index.html?stage=' + s[0], s[1], 'stage-' + s[0]]));
-  if (!/AlawaelApp/.test(navigator.userAgent)) links.push(['alawael.apk', '📥 حمّل التطبيق (أندرويد)', 'app']);
-  links.push(['index.html#about', 'من نحن', 'about']);
+  if (!isTeacher) STAGES.forEach((s) => links.push(['index.html?stage=' + s[0], s[1], 'stage-' + s[0]]));
+  if (!isTeacher && !/AlawaelApp/.test(navigator.userAgent)) links.push(['alawael.apk', '📥 حمّل التطبيق (أندرويد)', 'app']);
+  if (!isTeacher) links.push(['index.html#about', 'من نحن', 'about']);
   const nav = links.map((l) =>
     '<a href="' + l[0] + '"' + (l[2] === active ? ' class="active"' : '') + '>' + esc(l[1]) + '</a>'
   ).join('');
@@ -395,7 +405,12 @@ function setupTabs(onShow) {
     if (onShow) onShow(name);
   }
   btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
-  if (btns.length) show(btns[0].dataset.tab);
+  const fromHash = () => {
+    const h = (window.location.hash || '').slice(1);
+    return btns.some((b) => b.dataset.tab === h) ? h : '';
+  };
+  if (btns.length) show(fromHash() || btns[0].dataset.tab);
+  window.addEventListener('hashchange', () => { const h = fromHash(); if (h) show(h); });
   return show;
 }
 

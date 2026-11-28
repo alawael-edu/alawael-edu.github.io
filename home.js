@@ -7,7 +7,7 @@ function subjLabel(s) {
 
 (async function () {
   const stageParam = new URLSearchParams(window.location.search).get('stage') || '';
-  const stage = stageName(stageParam) ? stageParam : '';
+  const stage = stageName(stageParam) ? stageParam : ''; // القسم المختار
   const catParam = new URLSearchParams(window.location.search).get('cat') || '';
   const cat = stage && (STAGE_CATS[stage] || []).indexOf(catParam) !== -1 ? catParam : '';
   const ctx = await initPage({ active: stage ? 'stage-' + stage : 'home' });
@@ -15,7 +15,14 @@ function subjLabel(s) {
   $('#hero-title').textContent = PLATFORM_NAME;
   $('#about-name').textContent = PLATFORM_NAME;
   if (CFG.DESIGNER) $('#about-designer').textContent = 'تصميم المنصة: ' + CFG.DESIGNER;
-  if (ctx.user) {
+  const isTeacher = !!(ctx.profile && ctx.profile.role === 'teacher');
+  if (isTeacher) {
+    /* المدرس: من غير أقسام المنصة، بس المحاضرات التعريفية والمدرسين */
+    document.body.classList.add('teacher-view');
+    const b = $('#hero-signup');
+    b.textContent = 'لوحة المدرس';
+    b.href = 'teacher.html';
+  } else if (ctx.user) {
     const b = $('#hero-signup');
     b.textContent = 'موادي';
     b.href = 'my-subjects.html';

@@ -114,3 +114,33 @@ function subjLabel(s) {
   });
   box.hidden = false;
 })();
+
+/* الشخصية الكرتونية: بالونة صغيرة فوق على الشمال في الصفحة الرئيسية */
+(function () {
+  try { if (sessionStorage.getItem('mascot-off') === '1') return; } catch (e) {}
+  var msgs = [
+    'أهلا بيك! اشترك معانا وابدأ ذاكر صح 📚',
+    'أقوى المدرسين في مكان واحد ✨',
+    'اعمل حسابك دلوقتي في دقيقة 👇',
+    'مدرس؟ ليك قسم عندنا، كلمنا 🎓'
+  ];
+  var box = document.createElement('div');
+  box.id = 'mascot';
+  var img = document.createElement('img');
+  img.src = 'mascot.png'; img.alt = 'محمد السيد';
+  var bub = document.createElement('div');
+  bub.className = 'bubble';
+  var a = document.createElement('a');
+  a.href = 'signup.html'; a.textContent = msgs[0];
+  var x = document.createElement('button');
+  x.type = 'button'; x.className = 'x'; x.setAttribute('aria-label', 'إغلاق'); x.textContent = '×';
+  x.addEventListener('click', function () {
+    box.remove();
+    try { sessionStorage.setItem('mascot-off', '1'); } catch (e) {}
+  });
+  bub.appendChild(a); bub.appendChild(x);
+  box.appendChild(img); box.appendChild(bub);
+  document.body.appendChild(box);
+  var i = 0;
+  setInterval(function () { i = (i + 1) % msgs.length; a.textContent = msgs[i]; }, 5000);
+})();

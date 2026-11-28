@@ -194,3 +194,12 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .cat-chips { gap: 8px; }
 a.chip.cat { padding: 8px 14px; font-weight: 700; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 a.chip.cat.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* الشخصية الكرتونية + البالونة */
+#mascot { position: fixed; top: 68px; left: 10px; z-index: 15; display: flex; align-items: flex-start; gap: 8px; direction: ltr; animation: mascot-float 3s ease-in-out infinite; }
+#mascot img { width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--primary); background: #fff; box-shadow: var(--shadow); flex: none; object-fit: cover; }
+#mascot .bubble { position: relative; direction: rtl; max-width: min(56vw, 220px); background: #fff; color: var(--text); border: 2px solid var(--primary); border-radius: 14px; padding: 6px 26px 6px 10px; font-size: .85rem; font-weight: 700; line-height: 1.5; box-shadow: var(--shadow); margin-top: 6px; }
+#mascot .bubble::before { content: ''; position: absolute; left: -9px; top: 12px; border: 8px solid transparent; border-right-color: var(--primary); border-left: 0; }
+#mascot .bubble a { color: var(--text); }
+#mascot .x { position: absolute; top: 0; right: 4px; border: 0; background: transparent; font-size: 1rem; cursor: pointer; color: var(--muted); padding: 2px 4px; }
+@keyframes mascot-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }

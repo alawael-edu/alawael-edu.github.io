@@ -223,11 +223,11 @@ function renderHeader(ctx, active) {
   el.innerHTML =
     '<div class="bar">' +
       '<button type="button" class="menu-btn" id="menu-btn" aria-label="القائمة">☰</button>' +
-      '<a class="brand" href="index.html">' + esc(PLATFORM_NAME) + '</a>' +
+      '<a class="brand" href="index.html"><img src="logo.png" alt="" width="36" height="36">' + esc(PLATFORM_NAME) + '</a>' +
     '</div>' +
     '<div id="side-overlay"></div>' +
     '<nav id="main-nav" aria-label="القائمة الجانبية">' +
-      '<div class="side-head"><strong>' + esc(PLATFORM_NAME) + '</strong>' +
+      '<div class="side-head"><img src="logo.png" alt="" width="40" height="40"><strong>' + esc(PLATFORM_NAME) + '</strong>' +
       '<button type="button" class="menu-btn" id="menu-close" aria-label="إغلاق">✕</button></div>' +
       nav + who + social + credit +
     '</nav>';

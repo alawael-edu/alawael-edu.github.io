@@ -172,3 +172,10 @@ footer.site { text-align: center; color: var(--muted); font-size: .85rem; paddin
 .join-card { margin-top: 24px; }
 .join-card h2 { margin-top: 0; }
 .join-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* اللوجو + صورة شفافة في خلفية المنصة كلها */
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand img, .side-head img { flex: none; }
+#main-nav .side-head strong { flex: 1; font-size: .95rem; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url('logo.png') center / min(85vw, 520px) no-repeat; opacity: .07; }
+.hero-logo { display: block; width: 84px; height: 84px; background: #fff; border-radius: 20px; padding: 6px; margin-bottom: 12px; }

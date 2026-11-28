@@ -182,6 +182,15 @@ async function logout() {
   window.location.href = 'index.html';
 }
 
+/* ---------- أقسام المنصة ---------- */
+const STAGES = [
+  ['primary', 'التعليم الابتدائي', '📘'],
+  ['prep', 'التعليم الإعدادي', '📗'],
+  ['secondary', 'التعليم الثانوي', '📙'],
+  ['college', 'تعليم الكليات', '🎓']
+];
+function stageName(k) { const s = STAGES.find((x) => x[0] === k); return s ? s[1] : ''; }
+
 /* ---------- الشريط العلوي ---------- */
 function renderHeader(ctx, active) {
   const el = $('#site-header');
@@ -197,6 +206,7 @@ function renderHeader(ctx, active) {
     links.push(['login.html', 'تسجيل دخول', 'login']);
     links.push(['signup.html', 'حساب جديد', 'signup']);
   }
+  STAGES.forEach((s) => links.push(['index.html?stage=' + s[0], s[1], 'stage-' + s[0]]));
   links.push(['index.html#about', 'من نحن', 'about']);
   const nav = links.map((l) =>
     '<a href="' + l[0] + '"' + (l[2] === active ? ' class="active"' : '') + '>' + esc(l[1]) + '</a>'

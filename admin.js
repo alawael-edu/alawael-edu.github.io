@@ -99,16 +99,19 @@
     if (subjects.some((s) => s.id === keep)) $('#ac-subject').value = keep;
   }
 
+  $('#as-stage').innerHTML = '<option value="">اختار القسم</option>' +
+    STAGES.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join('');
+
   async function loadSubjects() {
-    const r = await sb.from('subjects').select('id,name,grade,teacher_id,is_active').order('created_at');
+    const r = await sb.from('subjects').select('id,name,grade,stage,teacher_id,is_active').order('created_at');
     if (r.error) { toast(errMsg(r.error), 'error'); return; }
     subjects = r.data || [];
     $('#as-rows').innerHTML = subjects.length
       ? subjects.map((s) =>
-          '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.grade) + '</td><td>' + esc(teacherName(s.teacher_id)) + '</td>' +
+          '<tr><td>' + esc(s.name) + '</td><td>' + esc(stageName(s.stage)) + '</td><td>' + esc(s.grade) + '</td><td>' + esc(teacherName(s.teacher_id)) + '</td>' +
           '<td>' + (s.is_active ? '<span class="badge new">ظاهرة</span>' : '<span class="badge disabled">مخفية</span>') + '</td>' +
           '<td><button type="button" class="btn btn-ghost btn-sm" data-stoggle="' + esc(s.id) + '">' + (s.is_active ? 'إخفاء' : 'إظهار') + '</button></td></tr>').join('')
-      : '<tr><td colspan="5" class="muted">لسه مفيش مواد.</td></tr>';
+      : '<tr><td colspan="6" class="muted">لسه مفيش مواد.</td></tr>';
     renderSubjectSelects();
   }
 
@@ -117,7 +120,9 @@
     const name = $('#as-name').value.trim();
     if (!tid) { toast('اختار المدرس.', 'error'); return; }
     if (!name) { toast('اكتب اسم المادة.', 'error'); return; }
-    const r = await sb.from('subjects').insert({ teacher_id: tid, name: name, grade: $('#as-grade').value.trim() });
+    const stg = $('#as-stage').value;
+    if (!stg) { toast('اختار القسم.', 'error'); return; }
+    const r = await sb.from('subjects').insert({ teacher_id: tid, name: name, stage: stg, grade: $('#as-grade').value.trim() });
     if (r.error) { toast(errMsg(r.error), 'error'); return; }
     $('#as-name').value = '';
     $('#as-grade').value = '';

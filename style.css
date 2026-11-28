@@ -179,3 +179,11 @@ footer.site { text-align: center; color: var(--muted); font-size: .85rem; paddin
 #main-nav .side-head strong { flex: 1; font-size: .95rem; }
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url('logo.png') center / min(85vw, 520px) no-repeat; opacity: .07; }
 .hero-logo { display: block; width: 84px; height: 84px; background: #fff; border-radius: 20px; padding: 6px; margin-bottom: 12px; }
+
+/* أقسام المنصة */
+.stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 800px) { .stage-grid { grid-template-columns: repeat(4, 1fr); } }
+.stage-card { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 18px 10px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); color: var(--text); }
+.stage-card .ico { font-size: 2rem; line-height: 1; }
+.stage-card.active { border-color: var(--primary); background: #e8efff; color: var(--primary-dark); }
+.stage-note { margin: 12px 0 0; }

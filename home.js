@@ -2,7 +2,9 @@
 /* الصفحة الرئيسية: محاضرات تعريفية لكل مدرس + قائمة المدرسين */
 
 (async function () {
-  const ctx = await initPage({ active: 'home' });
+  const stageParam = new URLSearchParams(window.location.search).get('stage') || '';
+  const stage = stageName(stageParam) ? stageParam : '';
+  const ctx = await initPage({ active: stage ? 'stage-' + stage : 'home' });
   if (!ctx) return;
   $('#hero-title').textContent = PLATFORM_NAME;
   $('#about-name').textContent = PLATFORM_NAME;
@@ -13,9 +15,18 @@
     b.href = 'my-subjects.html';
   }
 
+  $('#stages').innerHTML = STAGES.map((s) =>
+    '<a class="stage-card' + (s[0] === stage ? ' active' : '') + '" href="index.html?stage=' + s[0] + '">' +
+    '<span class="ico">' + s[2] + '</span><strong>' + esc(s[1]) + '</strong></a>').join('');
+  if (stage) {
+    const n = $('#stage-note');
+    n.innerHTML = 'بتشوف دلوقتي قسم: <strong>' + esc(stageName(stage)) + '</strong> · <a href="index.html">عرض كل الأقسام</a>';
+    n.hidden = false;
+  }
+
   const [tRes, sRes, lRes] = await Promise.all([
     sb.from('teachers').select('id,display_name,bio,photo_url').eq('is_active', true).order('created_at'),
-    sb.from('subjects').select('id,name,grade,teacher_id').eq('is_active', true).order('created_at'),
+    sb.from('subjects').select('id,name,grade,stage,teacher_id').eq('is_active', true).order('created_at'),
     sb.from('lectures').select('id,title,youtube_id,subject_id,position').eq('is_intro', true).order('position')
   ]);
   const err = tRes.error || sRes.error || lRes.error;
@@ -24,8 +35,8 @@
     $('#teachers').innerHTML = '';
     return;
   }
-  const teachers = tRes.data || [];
-  const subjects = sRes.data || [];
+  const subjects = (sRes.data || []).filter((s) => !stage || s.stage === stage);
+  const teachers = (tRes.data || []).filter((t) => !stage || subjects.some((s) => s.teacher_id === t.id));
   const intros = lRes.data || [];
   const subjectById = {};
   subjects.forEach((s) => { subjectById[s.id] = s; });
@@ -44,7 +55,7 @@
           '<span class="small muted">' + esc(s.name) + (s.grade ? ' - ' + esc(s.grade) : '') + '</span></div></a>';
       }).join('') + '</div></div>';
   });
-  $('#intros').innerHTML = introsHtml || '<p class="muted">لسه مفيش محاضرات تعريفية.</p>';
+  $('#intros').innerHTML = introsHtml || '<p class="muted">' + (stage ? 'لسه مفيش محاضرات تعريفية في القسم ده.' : 'لسه مفيش محاضرات تعريفية.') + '</p>';
 
   /* المدرسين المشتركين */
   $('#teachers').innerHTML = teachers.length
@@ -58,7 +69,7 @@
             '<span class="chip">' + esc(s.name) + (s.grade ? ' - ' + esc(s.grade) : '') + '</span>').join('') +
           '</div></div>';
       }).join('')
-    : '<p class="muted">لسه مفيش مدرسين مشتركين.</p>';
+    : '<p class="muted">' + (stage ? 'لسه مفيش مدرسين في القسم ده.' : 'لسه مفيش مدرسين مشتركين.') + '</p>';
 })();
 
 

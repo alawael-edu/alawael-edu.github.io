@@ -9,6 +9,9 @@
   let subjects = [];
   let codes = [];
   let lastBatch = [];
+  let enrolls = [];
+  let ovOpen = '';
+  let ovBatch = [];
 
   const CODE_COLS = 'id,code,status,batch_label,subject_id,teacher_id,created_at,used_at,' +
     'subject:subjects!codes_subject_id_fkey(name,grade),teacher:teachers!codes_teacher_id_fkey(display_name),student:profiles!codes_used_by_fkey(full_name,phone)';
@@ -39,6 +42,7 @@
           '<button type="button" class="btn btn-ghost btn-sm" data-link="' + esc(t.id) + '">ربط حساب</button> ' +
           '<button type="button" class="btn btn-ghost btn-sm" data-toggle="' + esc(t.id) + '">' + (t.is_active ? 'إخفاء' : 'إظهار') + '</button></td></tr>').join('')
       : '<tr><td colspan="4" class="muted">لسه مفيش مدرسين.</td></tr>';
+    renderOverview();
     $('#as-teacher').innerHTML = teachers.map((t) =>
       '<option value="' + esc(t.id) + '">' + esc(t.display_name) + '</option>').join('') || '<option value="">ضيف مدرس الأول</option>';
   }
@@ -123,6 +127,7 @@
           '<td><button type="button" class="btn btn-ghost btn-sm" data-stoggle="' + esc(s.id) + '">' + (s.is_active ? 'إخفاء' : 'إظهار') + '</button></td></tr>').join('')
       : '<tr><td colspan="7" class="muted">لسه مفيش مواد.</td></tr>';
     renderSubjectSelects();
+    renderOverview();
   }
 
   $('#as-save').addEventListener('click', async () => {
@@ -186,6 +191,7 @@
     if (r.error) { toast(errMsg(r.error), 'error'); return; }
     codes = r.data || [];
     renderCodes();
+    renderOverview();
   }
   $('#ac-subject').addEventListener('change', renderCodes);
   $('#ac-status').addEventListener('change', renderCodes);
@@ -235,10 +241,12 @@
   /* ---------- الاشتراكات ---------- */
   async function loadEnrollments() {
     const r = await sb.from('enrollments')
-      .select('id,created_at,device_id,subject:subjects!enrollments_subject_id_fkey(name,grade),teacher:teachers!enrollments_teacher_id_fkey(display_name),student:profiles!enrollments_student_id_fkey(full_name,phone)')
+      .select('id,created_at,device_id,subject_id,teacher_id,subject:subjects!enrollments_subject_id_fkey(name,grade),teacher:teachers!enrollments_teacher_id_fkey(display_name),student:profiles!enrollments_student_id_fkey(full_name,phone)')
       .order('created_at', { ascending: false }).limit(5000);
     if (r.error) { toast(errMsg(r.error), 'error'); return; }
     const rows = r.data || [];
+    enrolls = rows;
+    renderOverview();
     $('#ae-stats').innerHTML = '<div class="stat"><b>' + rows.length + '</b>اشتراك</div>';
     $('#ae-rows').innerHTML = rows.length
       ? rows.map((x) =>
@@ -268,6 +276,120 @@
       toast('تم إلغاء الاشتراك', 'ok');
       await loadEnrollments();
     }
+  });
+
+
+  /* ---------- لوحة المدرسين: كل مدرس بمواده وأكواده وطلابه + توليد أكواد سريع ---------- */
+  function renderOverview() {
+    const cnt = (arr, f) => arr.filter(f).length;
+    $('#ov-stats').innerHTML =
+      '<div class="stat"><b>' + teachers.length + '</b>مدرس</div>' +
+      '<div class="stat"><b>' + subjects.length + '</b>مادة</div>' +
+      '<div class="stat"><b>' + enrolls.length + '</b>اشتراك</div>' +
+      '<div class="stat"><b>' + cnt(codes, (c) => c.status === 'new') + '</b>كود جديد</div>' +
+      '<div class="stat"><b>' + cnt(codes, (c) => c.status === 'used') + '</b>كود مستخدم</div>';
+    $('#ov-rows').innerHTML = teachers.length
+      ? teachers.map((t) =>
+          '<tr' + (t.id === ovOpen ? ' class="ov-on"' : '') + '><td><a href="#" data-ov="' + esc(t.id) + '"><strong>' + esc(t.display_name) + '</strong></a>' +
+          (t.account ? '<br><span class="ltr small muted">' + esc(t.account.phone || t.account.email || '') + '</span>' : '<br><span class="badge warn">مش مربوط بحساب</span>') + '</td>' +
+          '<td>' + (t.is_active ? '<span class="badge new">ظاهر</span>' : '<span class="badge disabled">مخفي</span>') + '</td>' +
+          '<td>' + cnt(subjects, (s) => s.teacher_id === t.id) + '</td>' +
+          '<td>' + cnt(enrolls, (e) => e.teacher_id === t.id) + '</td>' +
+          '<td>' + cnt(codes, (c) => c.teacher_id === t.id && c.status === 'new') + '</td>' +
+          '<td>' + cnt(codes, (c) => c.teacher_id === t.id && c.status === 'used') + '</td>' +
+          '<td><button type="button" class="btn btn-sm" data-ov="' + esc(t.id) + '">' + (t.id === ovOpen ? 'إخفاء' : 'التفاصيل') + '</button></td></tr>').join('')
+      : '<tr><td colspan="7" class="muted">ضيف أول مدرس من تبويب «إضافة مدرس».</td></tr>';
+    renderOvDetail();
+  }
+
+  function renderOvDetail() {
+    const box = $('#ov-detail');
+    const t = teachers.find((x) => x.id === ovOpen);
+    if (!t) { box.innerHTML = ''; return; }
+    const subs = subjects.filter((s) => s.teacher_id === t.id);
+    const studs = enrolls.filter((e) => e.teacher_id === t.id);
+    let h = '<div class="card ov-card"><h3>' + esc(t.display_name) + '</h3>' +
+      '<p><a class="btn btn-ghost btn-sm" href="teacher.html?teacher=' + encodeURIComponent(t.id) + '">افتح لوحة المدرس (محاضراته وامتحاناته ورسايله)</a></p>';
+    h += '<h4>المواد والأكواد</h4>';
+    if (!subs.length) {
+      h += '<p class="muted small">المدرس ده ملوش مواد. ضيف له مادة من تبويب «المواد» الأول.</p>';
+    } else {
+      h += '<div class="table-wrap"><table><thead><tr><th>المادة</th><th>القسم</th><th>الطلاب</th><th>أكواد جديدة</th><th>مستخدمة</th><th>موقوفة</th><th>ولّد أكواد</th><th></th></tr></thead><tbody>' +
+        subs.map((s) => {
+          const cs = codes.filter((c) => c.subject_id === s.id);
+          return '<tr><td>' + esc(s.name) + (s.grade ? ' <span class="small muted">(' + esc(s.grade) + ')</span>' : '') + '</td>' +
+            '<td>' + esc(stageName(s.stage)) + (s.category ? ' · ' + esc(s.category) : '') + '</td>' +
+            '<td>' + studs.filter((e) => e.subject_id === s.id).length + '</td>' +
+            '<td>' + cs.filter((c) => c.status === 'new').length + '</td>' +
+            '<td>' + cs.filter((c) => c.status === 'used').length + '</td>' +
+            '<td>' + cs.filter((c) => c.status === 'disabled').length + '</td>' +
+            '<td><input type="number" class="ov-count" min="1" max="1000" value="20" data-ovcount="' + esc(s.id) + '"> ' +
+            '<button type="button" class="btn btn-sm" data-ovgen="' + esc(s.id) + '">ولّد</button></td>' +
+            '<td><button type="button" class="btn btn-ghost btn-sm" data-ovcsv="' + esc(s.id) + '">تنزيل أكوادها</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    h += '<div id="ov-out" hidden><p class="notice ok card small" id="ov-info"></p>' +
+      '<textarea class="codes-out" id="ov-text" readonly></textarea>' +
+      '<button type="button" class="btn btn-ghost" id="ov-batch-csv">تنزيل الأكواد دي CSV</button></div>';
+    h += '<h4>الطلاب (' + studs.length + ')</h4>';
+    h += studs.length
+      ? '<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الموبايل</th><th>المادة</th><th>تاريخ الاشتراك</th><th>الجهاز</th></tr></thead><tbody>' +
+        studs.map((x) =>
+          '<tr><td>' + esc(x.student ? x.student.full_name : '') + '</td>' +
+          '<td class="ltr">' + esc(x.student ? x.student.phone || '' : '') + '</td>' +
+          '<td>' + esc(x.subject ? x.subject.name : '') + '</td>' +
+          '<td>' + esc(fmtDate(x.created_at)) + '</td>' +
+          '<td>' + (x.device_id ? '<span class="badge used">مربوط</span>' : '<span class="badge warn">مستني أول دخول</span>') + '</td></tr>').join('') +
+        '</tbody></table></div>'
+      : '<p class="muted small">مفيش طلاب مشتركين مع المدرس ده لحد دلوقتي.</p>';
+    h += '</div>';
+    box.innerHTML = h;
+  }
+
+  $('#ov-rows').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ov]');
+    if (!b) return;
+    e.preventDefault();
+    ovOpen = ovOpen === b.dataset.ov ? '' : b.dataset.ov;
+    renderOverview();
+    if (ovOpen) $('#ov-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('#ov-detail').addEventListener('click', async (e) => {
+    const gen = e.target.closest('[data-ovgen]');
+    const csv = e.target.closest('[data-ovcsv]');
+    if (e.target.closest('#ov-batch-csv')) {
+      if (ovBatch.length) codesToCsv('codes-batch.csv', ovBatch);
+      return;
+    }
+    if (csv) {
+      const rows = codes.filter((c) => c.subject_id === csv.dataset.ovcsv);
+      if (!rows.length) { toast('المادة دي ملهاش أكواد لسه.', 'error'); return; }
+      codesToCsv('codes.csv', rows);
+      return;
+    }
+    if (!gen) return;
+    const sid = gen.dataset.ovgen;
+    const s = subjects.find((x) => x.id === sid);
+    const inp = $('#ov-detail').querySelector('[data-ovcount="' + sid + '"]');
+    const count = parseInt(inp ? inp.value : '', 10);
+    if (!s) return;
+    if (!(count >= 1 && count <= 1000)) { toast('العدد لازم يكون من 1 لـ 1000.', 'error'); return; }
+    if (!window.confirm('تولّد ' + count + ' كود لـ ' + subjectLabel(s) + '؟')) return;
+    gen.disabled = true;
+    const r = await sb.rpc('generate_codes', { p_subject_id: sid, p_count: count, p_batch: '' });
+    gen.disabled = false;
+    if (r.error) { toast(errMsg(r.error), 'error'); return; }
+    const made = r.data || [];
+    ovBatch = made.map((c) => ({
+      code: c.code, status: c.status, batch_label: c.batch_label, used_at: null, student: null,
+      teacher: { display_name: teacherName(s.teacher_id) }, subject: { name: s.name }
+    }));
+    toast('تم توليد الأكواد', 'ok');
+    await loadCodes();
+    $('#ov-info').textContent = 'تم توليد ' + made.length + ' كود لـ ' + subjectLabel(s) + '. انسخهم أو نزّل الملف وسلّمه للمدرس.';
+    $('#ov-text').value = made.map((c) => fmtCode(c.code)).join('\n');
+    $('#ov-out').hidden = false;
   });
 
   setupTabs();

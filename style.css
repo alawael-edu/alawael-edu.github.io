@@ -263,3 +263,8 @@ a.chip.pay { background: var(--primary); color: var(--on-primary); text-decorati
 .teacher-view .no-teacher, .teacher-view #mascot { display: none !important; }
 
 .soon-card { text-align: center; font-weight: 700; color: var(--primary-dark); }
+
+.ov-card { margin-top: 14px; border: 2px solid var(--primary); }
+.ov-card h4 { margin: 16px 0 8px; }
+.ov-count { width: 74px; display: inline-block; padding: 4px 8px; }
+tr.ov-on td { background: #fff7dc; }

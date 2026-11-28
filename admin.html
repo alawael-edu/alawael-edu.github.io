@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#d4a72c">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -19,13 +19,24 @@
 <main class="container">
   <h1>لوحة الإدارة</h1>
   <div class="tabs">
-    <button type="button" data-tab="teachers">المدرسين</button>
+    <button type="button" data-tab="overview">لوحة المدرسين</button>
+    <button type="button" data-tab="teachers">إضافة مدرس</button>
     <button type="button" data-tab="subjects">المواد</button>
     <button type="button" data-tab="codes">الأكواد</button>
     <button type="button" data-tab="students">الاشتراكات</button>
   </div>
 
-  <section data-panel="teachers">
+  <section data-panel="overview">
+    <div class="stats" id="ov-stats"></div>
+    <p class="small muted">دوس على اسم المدرس عشان تشوف مواده وأكواده وطلابه، وتولّد له أكواد من نفس المكان.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>المدرس</th><th>الحالة</th><th>المواد</th><th>الطلاب</th><th>أكواد جديدة</th><th>أكواد مستخدمة</th><th></th></tr></thead>
+      <tbody id="ov-rows"></tbody>
+    </table></div>
+    <div id="ov-detail"></div>
+  </section>
+
+  <section data-panel="teachers" hidden>
     <div class="card">
       <h3>إضافة مدرس</h3>
       <div class="form-row">
@@ -105,8 +116,8 @@
 </main>
 <footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=9"></script>
-<script src="common.js?v=9"></script>
-<script src="admin.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="common.js?v=10"></script>
+<script src="admin.js?v=10"></script>
 </body>
 </html>

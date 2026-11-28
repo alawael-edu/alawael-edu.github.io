@@ -104,6 +104,35 @@ const STATUS_LABEL = { new: 'جديد', used: 'مستخدم', disabled: 'موق�
 
 /* ---------- رسائل الأخطاء بالعربي ---------- */
 const ERR_MAP = [
+  /* الامتحانات */
+  ['EXAM_NOT_FOUND', 'الامتحان ده مش موجود أو لسه متنشرش.'],
+  ['EXAM_NOT_STARTED', 'لازم تبدأ الامتحان الأول.'],
+  ['EXAM_ALREADY_SUBMITTED', 'انت سلّمت الامتحان ده قبل كده. كل امتحان بيتحل مرة واحدة.'],
+  ['EXAM_HAS_ATTEMPTS', 'في طلاب دخلوا الامتحان ده، فمينفعش يتعدل أو يتمسح. تقدر تخفيه بس.'],
+  ['EXAM_BAD_TITLE', 'اكتب عنوان الامتحان.'],
+  ['EXAM_BAD_DURATION', 'مدة الامتحان لازم تكون من دقيقة لـ 600 دقيقة.'],
+  ['EXAM_NO_QUESTIONS', 'ضيف سؤال واحد على الأقل (والحد الأقصى 100 سؤال).'],
+  ['EXAM_BAD_QUESTION', 'في سؤال ناقص: كل سؤال لازم يكون له نص، واختيارين على الأقل، وإجابة صح متحددة.'],
+  ['NO_ACCESS', 'انت مش مشترك في المادة دي، أو فاتح من جهاز غير اللي فعّلت منه.'],
+  /* الشات */
+  ['CHAT_BLOCKED', 'المدرس قفل الشات معاك في المادة دي.'],
+  ['CHAT_RATE_LIMIT', 'بعت رسايل كتير بسرعة. استنى دقيقة وجرب تاني.'],
+  ['CHAT_BAD_BODY', 'الرسالة فاضية أو أطول من 1000 حرف.'],
+  ['CHAT_NOT_ENROLLED', 'الطالب ده مش مشترك في المادة دي.'],
+  /* الدفع */
+  ['NO_CODES_LEFT', 'مفيش أكواد متاحة للمادة دي. اطلب أكواد جديدة من إدارة المنصة.'],
+  ['PAY_ALREADY_ENROLLED', 'الطالب ده بقى مشترك في المادة فعلا. ارفض الطلب ده.'],
+  ['PAY_PENDING_EXISTS', 'ليك طلب دفع لسه قيد المراجعة للمادة دي. استنى رد المدرس.'],
+  ['PAY_NOT_PENDING', 'الطلب ده اتراجع قبل كده.'],
+  ['PAY_DISABLED', 'الدفع الأونلاين مش متاح للمادة دي دلوقتي. اشتري كود من المدرس.'],
+  ['PAY_BAD_METHOD', 'اختار طريقة الدفع (فودافون كاش أو إنستاباي).'],
+  ['PAY_BAD_FROM', 'اكتب الرقم أو الحساب اللي حوّلت منه.'],
+  ['PAY_BAD_AMOUNT', 'اكتب المبلغ صح.'],
+  ['PAY_BAD_REFERENCE', 'ملاحظة التحويل طويلة. اختصرها.'],
+  ['PAY_TOO_MANY', 'بعت طلبات دفع كتير النهارده. جرب تاني بكرة أو كلّم المدرس.'],
+  ['PAY_NO_PRICE', 'اكتب سعر المادة قبل ما تفعّل الدفع.'],
+  ['PAY_NO_DEST', 'اكتب رقم فودافون كاش أو عنوان إنستاباي قبل ما تفعّل الدفع.'],
+  ['PAY_BAD_SETTINGS', 'بيانات الدفع طويلة زيادة. اختصرها.'],
   ['CODE_NOT_FOUND', 'الكود ده مش موجود. راجع الحروف والأرقام.'],
   ['CODE_USED', 'الكود ده اتستخدم قبل كده.'],
   ['CODE_DISABLED', 'الكود ده موقوف. كلّم المدرس.'],
@@ -368,6 +397,56 @@ function setupTabs(onShow) {
   btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
   if (btns.length) show(btns[0].dataset.tab);
   return show;
+}
+
+/* ---------- مشترك: الدفع والشات ---------- */
+const PAY_METHODS = { vodafone: 'فودافون كاش', instapay: 'إنستاباي' };
+const PAY_STATUS = { pending: ['قيد المراجعة', 'warn'], approved: ['مقبول', 'new'], rejected: ['مرفوض', 'disabled'] };
+function payBadge(status) {
+  const p = PAY_STATUS[status] || [status, 'new'];
+  return '<span class="badge ' + p[1] + '">' + esc(p[0]) + '</span>';
+}
+function fmtMoney(v) {
+  const n = Number(v);
+  if (v === null || v === undefined || v === '' || !isFinite(n)) return '';
+  return (Math.round(n * 100) / 100) + ' ج';
+}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/* رسم رسائل الشات: نص عادي بس (من غير لينكات)، وبيحافظ على مكان التمرير */
+function renderChatLog(box, msgs, myRole, canDelete) {
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  const sig = msgs.map((m) => m.id).join(',');
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  box.innerHTML = msgs.length
+    ? msgs.map((m) =>
+        '<div class="msg ' + (m.sender_role === myRole ? 'mine' : 'theirs') + '">' +
+        '<div class="msg-body">' + esc(m.body) + '</div>' +
+        '<div class="msg-meta">' + esc(fmtDate(m.created_at)) +
+        (canDelete ? ' · <button type="button" class="msg-del" data-msgdel="' + esc(m.id) + '">مسح</button>' : '') +
+        '</div></div>').join('')
+    : '<p class="muted center small">لسه مفيش رسايل. ابدأ انت.</p>';
+  if (atBottom || !box.dataset.once) { box.scrollTop = box.scrollHeight; box.dataset.once = '1'; }
+}
+
+/* تكرار كل 8 ثواني طول ما الصفحة ظاهرة، ويقف لما تتخفى */
+function startPolling(fn, ms) {
+  let timer = null;
+  let busy = false;
+  async function tick() {
+    if (busy || document.hidden) return;
+    busy = true;
+    try { await fn(); } catch (e) { /* نجرب تاني في الدورة الجاية */ }
+    busy = false;
+  }
+  function start() { if (!timer) timer = setInterval(tick, ms || 8000); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop(); else { start(); tick(); }
+  });
+  if (!document.hidden) start();
+  return { start: start, stop: stop, now: tick };
 }
 
 /* تثبيت المنصة كتطبيق على الموبايل */

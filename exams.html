@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>الامتحانات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#d4a72c">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div class="row spread wrap">
+    <h1 id="x-title">الامتحانات</h1>
+    <a class="btn btn-ghost btn-sm" id="x-back" href="my-subjects.html">رجوع لموادي</a>
+  </div>
+  <p class="muted" id="x-sub"></p>
+  <div id="x-msg"></div>
+  <div id="x-list" class="grid"></div>
+  <div id="x-take" hidden>
+    <div class="exam-bar card">
+      <strong id="x-exam-title"></strong>
+      <span class="exam-timer" id="x-timer" hidden></span>
+    </div>
+    <div id="x-questions"></div>
+    <button type="button" class="btn btn-block" id="x-submit">تسليم الامتحان</button>
+    <p class="small muted center">الامتحان بيتسلّم مرة واحدة بس. راجع إجاباتك قبل التسليم.</p>
+  </div>
+  <div id="x-result" hidden>
+    <div class="card center">
+      <h2 id="x-result-title"></h2>
+      <div class="exam-score" id="x-score"></div>
+      <p class="muted" id="x-result-note"></p>
+    </div>
+    <div id="x-review"></div>
+    <button type="button" class="btn btn-ghost btn-block" id="x-result-back">رجوع لقائمة الامتحانات</button>
+  </div>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="exams.js?v=7"></script>
+</body>
+</html>

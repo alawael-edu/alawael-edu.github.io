@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>شات مع المدرس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#d4a72c">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div class="row spread wrap">
+    <h1 id="ch-title">شات مع المدرس</h1>
+    <a class="btn btn-ghost btn-sm" id="ch-back" href="my-subjects.html">رجوع لموادي</a>
+  </div>
+  <p class="muted" id="ch-sub"></p>
+  <div id="ch-msg"></div>
+  <div class="card chat-card" id="ch-area" hidden>
+    <div class="chat-log" id="ch-log"></div>
+    <div class="chat-form">
+      <textarea id="ch-text" maxlength="1000" rows="2" placeholder="اكتب رسالتك للمدرس..."></textarea>
+      <button type="button" class="btn" id="ch-send">إرسال</button>
+    </div>
+    <p class="small muted" id="ch-count">0 / 1000</p>
+  </div>
+  <p class="small muted">الشات ده خاص بينك وبين مدرس المادة بس. رسايل نص بس، من غير صور أو لينكات.</p>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="chat.js?v=7"></script>
+</body>
+</html>

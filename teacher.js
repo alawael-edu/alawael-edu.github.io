@@ -210,8 +210,16 @@
   async function loadAll() {
     await loadSubjects();
     await Promise.all([loadLectures(), loadCodes(), loadStudents()]);
+    await window.TeacherExtra.reload();   // الامتحانات + الرسائل + طلبات الدفع
   }
 
-  setupTabs();
+  window.TeacherExtra.init({
+    getTeacherId: () => teacherId,
+    getSubjects: () => subjects,
+    subjectLabel: subjectLabel,
+    isAdmin: isAdmin,
+    reloadCore: () => Promise.all([loadCodes(), loadStudents()])
+  });
+  setupTabs((name) => { window.TeacherExtra.onTab(name); });
   await loadAll();
 })();

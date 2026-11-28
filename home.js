@@ -39,7 +39,7 @@ function subjLabel(s) {
 
   const [tRes, sRes, lRes] = await Promise.all([
     sb.from('teachers').select('id,display_name,bio,photo_url').eq('is_active', true).order('created_at'),
-    sb.from('subjects').select('id,name,grade,stage,category,teacher_id').eq('is_active', true).order('created_at'),
+    sb.from('subjects').select('id,name,grade,stage,category,teacher_id,price_egp,pay_enabled').eq('is_active', true).order('created_at'),
     sb.from('lectures').select('id,title,youtube_id,subject_id,position').eq('is_intro', true).order('position')
   ]);
   const err = tRes.error || sRes.error || lRes.error;
@@ -79,7 +79,10 @@ function subjLabel(s) {
           '<div><h3 style="margin:0">' + esc(t.display_name) + '</h3></div></div>' +
           (t.bio ? '<p class="small muted" style="margin-top:8px">' + esc(t.bio) + '</p>' : '') +
           '<div class="chips">' + subs.map((s) =>
-            '<span class="chip">' + esc(subjLabel(s)) + '</span>').join('') +
+            s.pay_enabled
+              ? '<a class="chip pay" href="pay.html?subject=' + encodeURIComponent(s.id) + '">' + esc(subjLabel(s)) +
+                (fmtMoney(s.price_egp) ? ' · ' + esc(fmtMoney(s.price_egp)) : '') + ' · <strong>اشترك</strong></a>'
+              : '<span class="chip">' + esc(subjLabel(s)) + '</span>').join('') +
           '</div></div>';
       }).join('')
     : '<p class="muted">' + (stage ? 'لسه مفيش مدرسين في القسم ده.' : 'لسه مفيش مدرسين مشتركين.') + '</p>';

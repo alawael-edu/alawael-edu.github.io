@@ -92,6 +92,13 @@
   }
   showMeta();
 
+  /* لينكات الامتحانات والشات: للطالب اللي فاتح محاضرات المادة (مش التعريفية بس) */
+  if (ctx.user && current.subject_id && lectures.some((l) => !l.is_intro)) {
+    $('#link-exams').href = 'exams.html?subject=' + encodeURIComponent(current.subject_id);
+    $('#link-chat').href = 'chat.html?subject=' + encodeURIComponent(current.subject_id);
+    $('#subject-links').hidden = false;
+  }
+
   /* ---------- العلامة المائية ---------- */
   const wmText = ctx.profile
     ? (ctx.profile.full_name || '') + ' • ' + (ctx.profile.phone || ctx.profile.email || '')

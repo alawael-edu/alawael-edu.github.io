@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>اشتراك في مادة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#d4a72c">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <h1 id="p-title">اشتراك في مادة</h1>
+  <div id="p-msg"></div>
+  <div id="p-pick" hidden>
+    <p class="muted">اختار المادة اللي عايز تشترك فيها:</p>
+    <div id="p-subjects" class="grid three"></div>
+  </div>
+  <div id="p-area" hidden>
+    <div class="card">
+      <h2 id="p-subject"></h2>
+      <p class="muted" id="p-teacher"></p>
+      <div class="pay-price" id="p-price"></div>
+      <div id="p-dest"></div>
+      <p class="small" id="p-note"></p>
+    </div>
+    <div class="card form" id="p-form">
+      <h3>بعد ما تحوّل، ابعت بيانات التحويل</h3>
+      <label for="p-method">طريقة الدفع</label>
+      <select id="p-method"></select>
+      <label for="p-from">الرقم أو الحساب اللي حوّلت منه</label>
+      <input type="text" id="p-from" class="ltr" maxlength="60" inputmode="text" autocomplete="off">
+      <label for="p-amount">المبلغ اللي حوّلته (جنيه)</label>
+      <input type="number" id="p-amount" class="ltr" min="1" step="0.01" inputmode="decimal">
+      <label for="p-ref">رقم العملية أو وقت التحويل (اختياري)</label>
+      <input type="text" id="p-ref" maxlength="200" autocomplete="off">
+      <p></p>
+      <button type="button" class="btn btn-block" id="p-send">ابعت طلب الاشتراك</button>
+      <div class="card notice warn small" style="margin-top:16px">
+        <strong>خد بالك:</strong> الاشتراك هيتربط بالموبايل والمتصفح ده بس. ابعت الطلب من الموبايل اللي هتذاكر منه. المدرس بيراجع التحويل بنفسه وبعدين يفعّلك المادة.
+      </div>
+    </div>
+  </div>
+  <h2 class="section-title" id="p-mine-title" hidden>طلباتي</h2>
+  <div id="p-mine"></div>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="pay.js?v=7"></script>
+</body>
+</html>

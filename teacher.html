@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#d4a72c">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -29,6 +29,9 @@
       <button type="button" data-tab="lectures">المحاضرات</button>
       <button type="button" data-tab="codes">الأكواد</button>
       <button type="button" data-tab="students">الطلاب</button>
+      <button type="button" data-tab="exams">الامتحانات</button>
+      <button type="button" data-tab="chat">الرسائل <span class="tab-badge" hidden></span></button>
+      <button type="button" data-tab="payments">طلبات الدفع <span class="tab-badge" hidden></span></button>
     </div>
 
     <section data-panel="lectures">
@@ -82,12 +85,101 @@
         <tbody id="s-rows"></tbody>
       </table></div>
     </section>
+
+    <section data-panel="exams" hidden>
+      <div class="card">
+        <label for="x-subject">المادة</label>
+        <select id="x-subject"></select>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>الامتحان</th><th>أسئلة / درجات</th><th>المدة</th><th>الحالة</th><th>طلاب دخلوا</th><th></th></tr></thead>
+        <tbody id="x-rows"></tbody>
+      </table></div>
+      <div class="card" id="x-results" hidden>
+        <div class="row spread wrap">
+          <h3 id="x-results-title">النتائج</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="x-res-export">تنزيل CSV</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الطالب</th><th>الموبايل</th><th>الدرجة</th><th>من</th><th>وقت التسليم</th></tr></thead>
+          <tbody id="x-res-rows"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3 id="x-form-title">امتحان جديد</h3>
+        <div class="form-row">
+          <div><label for="x-title">عنوان الامتحان</label><input type="text" id="x-title" maxlength="150"></div>
+          <div><label for="x-duration">المدة بالدقايق (اختياري)</label><input type="number" id="x-duration" min="1" max="600" placeholder="من غير وقت"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="x-published"> منشور (يظهر لطلاب المادة)</label>
+        <div id="x-qs"></div>
+        <button type="button" class="btn btn-ghost" id="x-add-q">+ سؤال جديد</button>
+        <p></p>
+        <button type="button" class="btn" id="x-save">حفظ الامتحان</button>
+        <button type="button" class="btn btn-ghost" id="x-cancel" hidden>إلغاء التعديل</button>
+        <p class="small muted" style="margin-top:10px">بعد ما أول طالب يدخل الامتحان مينفعش يتعدل أو يتمسح (تقدر تخفيه بس). كل طالب بيحل الامتحان مرة واحدة والتصحيح أوتوماتيك.</p>
+      </div>
+    </section>
+
+    <section data-panel="chat" hidden>
+      <div class="chat-layout">
+        <div class="card thread-list" id="m-threads"></div>
+        <div class="card chat-card" id="m-chat" hidden>
+          <div class="row spread wrap">
+            <strong id="m-chat-title"></strong>
+            <button type="button" class="btn btn-ghost btn-sm" id="m-block">حظر الطالب من الشات</button>
+          </div>
+          <div class="chat-log" id="m-log"></div>
+          <div class="chat-form">
+            <textarea id="m-text" maxlength="1000" rows="2" placeholder="اكتب ردك..."></textarea>
+            <button type="button" class="btn" id="m-send">إرسال</button>
+          </div>
+        </div>
+      </div>
+      <p class="small muted">كل محادثة خاصة بينك وبين الطالب بس. الطالب هو اللي بيبدأ المحادثة من صفحة المادة.</p>
+    </section>
+
+    <section data-panel="payments" hidden>
+      <div class="stats" id="p-codes"></div>
+      <p class="small muted">كل تأكيد دفع بيستهلك كود واحد من أكواد المادة. لو الأكواد خلصت اطلب أكواد جديدة من إدارة المنصة.</p>
+      <h3>طلبات مستنية المراجعة</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>الطالب</th><th>الموبايل</th><th>المادة</th><th>الطريقة</th><th>حوّل من</th><th>المبلغ</th><th>ملاحظة التحويل</th><th>وقت الطلب</th><th></th></tr></thead>
+        <tbody id="p-pending"></tbody>
+      </table></div>
+      <div class="card notice warn small">راجع محفظتك (فودافون كاش / إنستاباي) واتأكد إن المبلغ وصل فعلا قبل ما تدوس «تأكيد». المنصة مبتشوفش التحويلات.</div>
+      <div class="card">
+        <h3>إعدادات الدفع للمادة</h3>
+        <div class="form-row">
+          <div><label for="p-subject">المادة</label><select id="p-subject"></select></div>
+          <div><label for="p-price">السعر (جنيه)</label><input type="number" id="p-price" class="ltr" min="0" step="0.01"></div>
+        </div>
+        <div class="form-row">
+          <div><label for="p-vodafone">رقم فودافون كاش</label><input type="text" id="p-vodafone" class="ltr" maxlength="30" inputmode="numeric"></div>
+          <div><label for="p-instapay">عنوان إنستاباي</label><input type="text" id="p-instapay" class="ltr" maxlength="80"></div>
+        </div>
+        <label for="p-note">ملاحظة للطالب (اختياري)</label>
+        <input type="text" id="p-note" maxlength="300" placeholder="مثال: اكتب اسمك في ملاحظة التحويل">
+        <label class="check"><input type="checkbox" id="p-enabled"> تفعيل الاشتراك بالتحويل للمادة دي (السعر والرقم هيظهروا للكل في واجهة المنصة)</label>
+        <p></p>
+        <button type="button" class="btn" id="p-save">حفظ إعدادات الدفع</button>
+      </div>
+      <div class="row spread wrap">
+        <h3>سجل الطلبات</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="p-export">تنزيل CSV</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>الطالب</th><th>الموبايل</th><th>المادة</th><th>الطريقة</th><th>حوّل من</th><th>المبلغ</th><th>ملاحظة التحويل</th><th>وقت الطلب</th><th>الحالة</th></tr></thead>
+        <tbody id="p-history"></tbody>
+      </table></div>
+    </section>
   </div>
 </main>
 <footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=6"></script>
-<script src="common.js?v=6"></script>
-<script src="teacher.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="teacher-extra.js?v=7"></script>
+<script src="teacher.js?v=7"></script>
 </body>
 </html>

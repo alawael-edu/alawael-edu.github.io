@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>حساب جديد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div class="card form">
+    <h1 class="center">حساب جديد</h1>
+    <div id="signup-form">
+      <label for="su-name">الاسم بالكامل</label>
+      <input type="text" id="su-name" autocomplete="name" maxlength="80">
+      <label for="su-phone">رقم الموبايل</label>
+      <input type="tel" id="su-phone" autocomplete="tel" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="20">
+      <label>هتسجل دخول بإيه؟</label>
+      <div class="seg" id="su-kind">
+        <button type="button" data-kind="phone" class="active">رقم الموبايل</button>
+        <button type="button" data-kind="email">الإيميل</button>
+      </div>
+      <div id="su-email-box" hidden>
+        <label for="su-email">الإيميل</label>
+        <input type="email" id="su-email" autocomplete="email" class="ltr" style="width:100%">
+      </div>
+      <label for="su-pass">كلمة السر (6 حروف أو أكتر)</label>
+      <input type="password" id="su-pass" autocomplete="new-password">
+      <label for="su-pass2">أكد كلمة السر</label>
+      <input type="password" id="su-pass2" autocomplete="new-password">
+      <p></p>
+      <button type="button" class="btn btn-block" id="signup-btn">إنشاء الحساب</button>
+      <p class="center small muted" style="margin-top:12px">اسمك ورقمك هيظهروا على الفيديوهات اللي بتتفرج عليها.</p>
+      <p class="center">عندك حساب؟ <a href="login.html">سجل دخول</a></p>
+    </div>
+  </div>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>

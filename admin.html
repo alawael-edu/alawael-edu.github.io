@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>لوحة الإدارة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <h1>لوحة الإدارة</h1>
+  <div class="tabs">
+    <button type="button" data-tab="teachers">المدرسين</button>
+    <button type="button" data-tab="subjects">المواد</button>
+    <button type="button" data-tab="codes">الأكواد</button>
+    <button type="button" data-tab="students">الاشتراكات</button>
+  </div>
+
+  <section data-panel="teachers">
+    <div class="card">
+      <h3>إضافة مدرس</h3>
+      <div class="form-row">
+        <div><label for="at-name">اسم المدرس</label><input type="text" id="at-name" maxlength="80"></div>
+        <div><label for="at-login">موبايل أو إيميل حسابه (اختياري)</label><input type="text" id="at-login" placeholder="01xxxxxxxxx"></div>
+      </div>
+      <label for="at-bio">نبذة عن المدرس</label>
+      <textarea id="at-bio" maxlength="500"></textarea>
+      <p class="small muted">عشان المدرس يدخل لوحته: يعمل حساب عادي من "حساب جديد"، وبعدين تكتب هنا رقمه أو إيميله.</p>
+      <button type="button" class="btn" id="at-save">إضافة</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>المدرس</th><th>الحساب المربوط</th><th>الحالة</th><th></th></tr></thead>
+      <tbody id="at-rows"></tbody>
+    </table></div>
+  </section>
+
+  <section data-panel="subjects" hidden>
+    <div class="card">
+      <h3>إضافة مادة</h3>
+      <div class="form-row">
+        <div><label for="as-teacher">المدرس</label><select id="as-teacher"></select></div>
+        <div><label for="as-name">اسم المادة</label><input type="text" id="as-name" maxlength="80" placeholder="مثال: فيزياء"></div>
+        <div><label for="as-grade">الصف (اختياري)</label><input type="text" id="as-grade" maxlength="60" placeholder="مثال: تالتة ثانوي"></div>
+      </div>
+      <p></p>
+      <button type="button" class="btn" id="as-save">إضافة</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>المادة</th><th>الصف</th><th>المدرس</th><th>الحالة</th><th></th></tr></thead>
+      <tbody id="as-rows"></tbody>
+    </table></div>
+  </section>
+
+  <section data-panel="codes" hidden>
+    <div class="card">
+      <h3>توليد أكواد</h3>
+      <div class="form-row">
+        <div><label for="ag-subject">المدرس والمادة</label><select id="ag-subject"></select></div>
+        <div><label for="ag-count">العدد</label><input type="number" id="ag-count" value="50" min="1" max="1000"></div>
+        <div><label for="ag-batch">اسم الدفعة (اختياري)</label><input type="text" id="ag-batch" maxlength="60" placeholder="مثال: دفعة ديسمبر"></div>
+      </div>
+      <p></p>
+      <button type="button" class="btn" id="ag-go">ولّد الأكواد</button>
+      <div id="ag-out" hidden style="margin-top:14px">
+        <p class="notice ok card small" id="ag-info"></p>
+        <textarea class="codes-out" id="ag-text" readonly></textarea>
+        <button type="button" class="btn btn-ghost" id="ag-csv">تنزيل الدفعة CSV</button>
+      </div>
+    </div>
+    <div class="stats" id="ac-stats"></div>
+    <div class="card">
+      <div class="form-row">
+        <div><label for="ac-subject">المدرس والمادة</label><select id="ac-subject"></select></div>
+        <div><label for="ac-status">الحالة</label>
+          <select id="ac-status">
+            <option value="">الكل</option><option value="new">جديد</option><option value="used">مستخدم</option><option value="disabled">موقوف</option>
+          </select></div>
+        <div><button type="button" class="btn btn-ghost" id="ac-export">تنزيل CSV</button></div>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>الكود</th><th>المدرس</th><th>المادة</th><th>الدفعة</th><th>الحالة</th><th>الطالب</th><th>الموبايل</th><th>تاريخ الاستخدام</th><th></th></tr></thead>
+      <tbody id="ac-rows"></tbody>
+    </table></div>
+  </section>
+
+  <section data-panel="students" hidden>
+    <div class="stats" id="ae-stats"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>الطالب</th><th>الموبايل</th><th>المدرس</th><th>المادة</th><th>تاريخ الاشتراك</th><th>الجهاز</th><th></th></tr></thead>
+      <tbody id="ae-rows"></tbody>
+    </table></div>
+  </section>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

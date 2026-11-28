@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>تفعيل كود</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div class="card form">
+    <h1 class="center">تفعيل كود</h1>
+    <p class="center muted">اكتب الكود اللي اشتريته من المدرس.</p>
+    <input type="text" id="code" class="code-input" maxlength="16" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p></p>
+    <button type="button" class="btn btn-block" id="redeem-btn">تفعيل</button>
+    <div class="card notice warn small" style="margin-top:16px">
+      <strong>خد بالك:</strong> الكود بيتربط بالموبايل والمتصفح ده بس. فعّله من الموبايل اللي هتذاكر منه، ومتمسحش بيانات المتصفح.
+    </div>
+    <div id="redeem-result"></div>
+  </div>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="redeem.js"></script>
+</body>
+</html>

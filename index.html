@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <title>الرئيسية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <section class="hero">
+    <h1 id="hero-title"></h1>
+    <p>محاضرات أقوى المدرسين في مكان واحد. اشترِ كود المادة من مدرسك، فعّله، وابدأ ذاكر.</p>
+    <a class="btn btn-light" href="signup.html" id="hero-signup">اعمل حساب جديد</a>
+    <a class="btn btn-light" href="redeem.html">فعّل كود</a>
+  </section>
+
+  <h2 class="section-title">محاضرات تعريفية</h2>
+  <div id="intros"><p class="muted">جاري التحميل...</p></div>
+
+  <h2 class="section-title">المدرسين المشتركين</h2>
+  <div id="teachers" class="grid three"><p class="muted">جاري التحميل...</p></div>
+
+  <section class="card join-card" id="join" hidden>
+    <h2>مدرس وعايز تشترك في المنصة؟</h2>
+    <p class="muted">هنعملك قسم خاص بيك وبطلابك، وأكواد تبيعها لطلابك. كلمنا:</p>
+    <div id="join-links" class="join-links"></div>
+  </section>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

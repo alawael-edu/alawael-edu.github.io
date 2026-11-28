@@ -1,0 +1,90 @@
+'use strict';
+/* الصفحة الرئيسية: محاضرات تعريفية لكل مدرس + قائمة المدرسين */
+
+(async function () {
+  const ctx = await initPage({ active: 'home' });
+  if (!ctx) return;
+  $('#hero-title').textContent = PLATFORM_NAME;
+  if (ctx.user) {
+    const b = $('#hero-signup');
+    b.textContent = 'موادي';
+    b.href = 'my-subjects.html';
+  }
+
+  const [tRes, sRes, lRes] = await Promise.all([
+    sb.from('teachers').select('id,display_name,bio,photo_url').eq('is_active', true).order('created_at'),
+    sb.from('subjects').select('id,name,grade,teacher_id').eq('is_active', true).order('created_at'),
+    sb.from('lectures').select('id,title,youtube_id,subject_id,position').eq('is_intro', true).order('position')
+  ]);
+  const err = tRes.error || sRes.error || lRes.error;
+  if (err) {
+    $('#intros').innerHTML = '<p class="muted">' + esc(errMsg(err)) + '</p>';
+    $('#teachers').innerHTML = '';
+    return;
+  }
+  const teachers = tRes.data || [];
+  const subjects = sRes.data || [];
+  const intros = lRes.data || [];
+  const subjectById = {};
+  subjects.forEach((s) => { subjectById[s.id] = s; });
+
+  /* المحاضرات التعريفية مجمعة بالمدرس */
+  let introsHtml = '';
+  teachers.forEach((t) => {
+    const mine = intros.filter((l) => subjectById[l.subject_id] && subjectById[l.subject_id].teacher_id === t.id && isYtId(l.youtube_id));
+    if (!mine.length) return;
+    introsHtml += '<div class="teacher-block"><h3>' + esc(t.display_name) + '</h3><div class="grid three">' +
+      mine.map((l) => {
+        const s = subjectById[l.subject_id];
+        return '<a class="video-card" href="player.html?lecture=' + encodeURIComponent(l.id) + '">' +
+          '<div class="thumb" style="background-image:url(\'https://i.ytimg.com/vi/' + l.youtube_id + '/hqdefault.jpg\')"></div>' +
+          '<div class="body"><strong>' + esc(l.title) + '</strong>' +
+          '<span class="small muted">' + esc(s.name) + (s.grade ? ' - ' + esc(s.grade) : '') + '</span></div></a>';
+      }).join('') + '</div></div>';
+  });
+  $('#intros').innerHTML = introsHtml || '<p class="muted">لسه مفيش محاضرات تعريفية.</p>';
+
+  /* المدرسين المشتركين */
+  $('#teachers').innerHTML = teachers.length
+    ? teachers.map((t) => {
+        const subs = subjects.filter((s) => s.teacher_id === t.id);
+        return '<div class="card"><div class="row">' +
+          '<div class="avatar">' + esc((t.display_name || '?').trim().charAt(0)) + '</div>' +
+          '<div><h3 style="margin:0">' + esc(t.display_name) + '</h3></div></div>' +
+          (t.bio ? '<p class="small muted" style="margin-top:8px">' + esc(t.bio) + '</p>' : '') +
+          '<div class="chips">' + subs.map((s) =>
+            '<span class="chip">' + esc(s.name) + (s.grade ? ' - ' + esc(s.grade) : '') + '</span>').join('') +
+          '</div></div>';
+      }).join('')
+    : '<p class="muted">لسه مفيش مدرسين مشتركين.</p>';
+})();
+
+
+// قسم "للمدرسين": رقم التواصل وحسابات السوشيال من config.js
+(function renderJoin() {
+  var c = (window.EDU_CONFIG && window.EDU_CONFIG.CONTACT) || {};
+  var box = document.getElementById('join');
+  var links = document.getElementById('join-links');
+  if (!box || !links) return;
+  function digits(v) { return String(v || '').replace(/[^0-9]/g, ''); }
+  function intl(v) { var d = digits(v); return d.charAt(0) === '0' ? '2' + d : d; } // 010... -> 2010...
+  function safeUrl(v) { v = String(v || '').trim(); return /^https:\/\//i.test(v) ? v : ''; }
+  var items = [];
+  if (digits(c.PHONE)) items.push(['tel:+' + intl(c.PHONE), 'اتصل: ' + digits(c.PHONE)]);
+  if (digits(c.WHATSAPP)) items.push(['https://wa.me/' + intl(c.WHATSAPP), 'واتساب']);
+  [['FACEBOOK', 'فيسبوك'], ['YOUTUBE', 'يوتيوب'], ['TIKTOK', 'تيك توك'],
+   ['INSTAGRAM', 'إنستجرام'], ['TELEGRAM', 'تيليجرام']].forEach(function (p) {
+    var u = safeUrl(c[p[0]]);
+    if (u) items.push([u, p[1]]);
+  });
+  if (!items.length) return;
+  items.forEach(function (it) {
+    var a = document.createElement('a');
+    a.className = 'btn btn-ghost';
+    a.href = it[0];
+    a.textContent = it[1];
+    if (it[0].indexOf('http') === 0) { a.target = '_blank'; a.rel = 'noopener'; }
+    links.appendChild(a);
+  });
+  box.hidden = false;
+})();

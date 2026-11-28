@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>المحاضرة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div id="player-msg"></div>
+  <div class="player-layout" id="player-area" hidden>
+    <div>
+      <div class="player-wrap" id="player-wrap">
+        <div id="yt"></div>
+        <div class="shield cover" id="shield"><div class="big-play" id="big-play">▶</div></div>
+        <div class="watermark" id="watermark"></div>
+        <button type="button" class="btn btn-sm sound-btn" id="sound-btn" hidden>اضغط لتشغيل الصوت</button>
+        <div class="controls" id="controls">
+          <button type="button" id="c-play" aria-label="تشغيل">▶</button>
+          <span class="time" id="c-time">0:00 / 0:00</span>
+          <input type="range" id="c-seek" min="0" max="1000" value="0" aria-label="التقديم">
+          <select id="c-speed" aria-label="السرعة">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+          <button type="button" id="c-full" aria-label="ملء الشاشة">⛶</button>
+        </div>
+      </div>
+      <h1 id="lec-title" style="margin-top:14px"></h1>
+      <p class="muted" id="lec-sub"></p>
+      <p id="lec-desc"></p>
+    </div>
+    <aside class="card">
+      <h3>محاضرات المادة</h3>
+      <div class="playlist" id="playlist"></div>
+    </aside>
+  </div>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

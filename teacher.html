@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>لوحة المدرس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container">
+  <div class="row spread wrap">
+    <h1 id="t-title">لوحة المدرس</h1>
+    <div id="t-pick" hidden>
+      <select id="t-select" aria-label="اختار المدرس"></select>
+    </div>
+  </div>
+  <div id="t-msg"></div>
+  <div id="t-body" hidden>
+    <div class="tabs">
+      <button type="button" data-tab="lectures">المحاضرات</button>
+      <button type="button" data-tab="codes">الأكواد</button>
+      <button type="button" data-tab="students">الطلاب</button>
+    </div>
+
+    <section data-panel="lectures">
+      <div class="card">
+        <label for="l-subject">المادة</label>
+        <select id="l-subject"></select>
+      </div>
+      <div class="card">
+        <h3 id="l-form-title">إضافة محاضرة</h3>
+        <div class="form-row">
+          <div><label for="l-title">عنوان المحاضرة</label><input type="text" id="l-title" maxlength="150"></div>
+          <div><label for="l-yt">لينك يوتيوب (غير مدرج)</label><input type="text" id="l-yt" class="ltr" style="width:100%" placeholder="https://youtu.be/..."></div>
+          <div><label for="l-pos">الترتيب</label><input type="number" id="l-pos" value="1" min="0"></div>
+        </div>
+        <label for="l-desc">وصف قصير (اختياري)</label>
+        <textarea id="l-desc" maxlength="1000"></textarea>
+        <label class="check"><input type="checkbox" id="l-intro"> محاضرة تعريفية (تظهر للكل في واجهة المنصة مجانا)</label>
+        <p></p>
+        <button type="button" class="btn" id="l-save">حفظ</button>
+        <button type="button" class="btn btn-ghost" id="l-cancel" hidden>إلغاء التعديل</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>العنوان</th><th>النوع</th><th>تاريخ الإضافة</th><th></th></tr></thead>
+        <tbody id="l-rows"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="codes" hidden>
+      <div class="stats" id="c-stats"></div>
+      <div class="card">
+        <div class="form-row">
+          <div><label for="c-subject">المادة</label><select id="c-subject"></select></div>
+          <div><label for="c-status">الحالة</label>
+            <select id="c-status">
+              <option value="">الكل</option><option value="new">جديد</option><option value="used">مستخدم</option><option value="disabled">موقوف</option>
+            </select></div>
+          <div><button type="button" class="btn btn-ghost" id="c-export">تنزيل CSV</button></div>
+        </div>
+        <p class="small muted" style="margin-top:10px">الأكواد بتتولد من الإدارة بس. لو محتاج أكواد جديدة كلّم الإدارة.</p>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>الكود</th><th>المادة</th><th>الدفعة</th><th>الحالة</th><th>الطالب</th><th>الموبايل</th><th>تاريخ الاستخدام</th></tr></thead>
+        <tbody id="c-rows"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="students" hidden>
+      <div class="stats" id="s-stats"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>الطالب</th><th>الموبايل</th><th>المادة</th><th>تاريخ الاشتراك</th><th>الجهاز</th><th></th></tr></thead>
+        <tbody id="s-rows"></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<footer class="site">جميع المحاضرات محمية، وأي تسريب بيتعرف صاحبه من العلامة اللي على الفيديو.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>

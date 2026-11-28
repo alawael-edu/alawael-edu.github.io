@@ -1,9 +1,15 @@
 'use strict';
 /* الصفحة الرئيسية: محاضرات تعريفية لكل مدرس + قائمة المدرسين */
 
+function subjLabel(s) {
+  return [s.name, s.category && s.category !== s.name ? s.category : '', s.grade].filter(Boolean).join(' - ');
+}
+
 (async function () {
   const stageParam = new URLSearchParams(window.location.search).get('stage') || '';
   const stage = stageName(stageParam) ? stageParam : '';
+  const catParam = new URLSearchParams(window.location.search).get('cat') || '';
+  const cat = stage && (STAGE_CATS[stage] || []).indexOf(catParam) !== -1 ? catParam : '';
   const ctx = await initPage({ active: stage ? 'stage-' + stage : 'home' });
   if (!ctx) return;
   $('#hero-title').textContent = PLATFORM_NAME;
@@ -22,11 +28,18 @@
     const n = $('#stage-note');
     n.innerHTML = 'بتشوف دلوقتي قسم: <strong>' + esc(stageName(stage)) + '</strong> · <a href="index.html">عرض كل الأقسام</a>';
     n.hidden = false;
+    const base = 'index.html?stage=' + stage;
+    $('#cats-title').textContent = STAGE_CAT_TITLE[stage] || '';
+    $('#cats').innerHTML =
+      '<a class="chip cat' + (cat ? '' : ' active') + '" href="' + base + '">الكل</a>' +
+      (STAGE_CATS[stage] || []).map((c) =>
+        '<a class="chip cat' + (c === cat ? ' active' : '') + '" href="' + base + '&cat=' + encodeURIComponent(c) + '">' + esc(c) + '</a>').join('');
+    $('#cats-wrap').hidden = false;
   }
 
   const [tRes, sRes, lRes] = await Promise.all([
     sb.from('teachers').select('id,display_name,bio,photo_url').eq('is_active', true).order('created_at'),
-    sb.from('subjects').select('id,name,grade,stage,teacher_id').eq('is_active', true).order('created_at'),
+    sb.from('subjects').select('id,name,grade,stage,category,teacher_id').eq('is_active', true).order('created_at'),
     sb.from('lectures').select('id,title,youtube_id,subject_id,position').eq('is_intro', true).order('position')
   ]);
   const err = tRes.error || sRes.error || lRes.error;
@@ -35,7 +48,7 @@
     $('#teachers').innerHTML = '';
     return;
   }
-  const subjects = (sRes.data || []).filter((s) => !stage || s.stage === stage);
+  const subjects = (sRes.data || []).filter((s) => (!stage || s.stage === stage) && (!cat || s.category === cat));
   const teachers = (tRes.data || []).filter((t) => !stage || subjects.some((s) => s.teacher_id === t.id));
   const intros = lRes.data || [];
   const subjectById = {};
@@ -52,7 +65,7 @@
         return '<a class="video-card" href="player.html?lecture=' + encodeURIComponent(l.id) + '">' +
           '<div class="thumb" style="background-image:url(\'https://i.ytimg.com/vi/' + l.youtube_id + '/hqdefault.jpg\')"></div>' +
           '<div class="body"><strong>' + esc(l.title) + '</strong>' +
-          '<span class="small muted">' + esc(s.name) + (s.grade ? ' - ' + esc(s.grade) : '') + '</span></div></a>';
+          '<span class="small muted">' + esc(subjLabel(s)) + '</span></div></a>';
       }).join('') + '</div></div>';
   });
   $('#intros').innerHTML = introsHtml || '<p class="muted">' + (stage ? 'لسه مفيش محاضرات تعريفية في القسم ده.' : 'لسه مفيش محاضرات تعريفية.') + '</p>';
@@ -66,7 +79,7 @@
           '<div><h3 style="margin:0">' + esc(t.display_name) + '</h3></div></div>' +
           (t.bio ? '<p class="small muted" style="margin-top:8px">' + esc(t.bio) + '</p>' : '') +
           '<div class="chips">' + subs.map((s) =>
-            '<span class="chip">' + esc(s.name) + (s.grade ? ' - ' + esc(s.grade) : '') + '</span>').join('') +
+            '<span class="chip">' + esc(subjLabel(s)) + '</span>').join('') +
           '</div></div>';
       }).join('')
     : '<p class="muted">' + (stage ? 'لسه مفيش مدرسين في القسم ده.' : 'لسه مفيش مدرسين مشتركين.') + '</p>';

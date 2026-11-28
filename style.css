@@ -187,3 +187,9 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .stage-card .ico { font-size: 2rem; line-height: 1; }
 .stage-card.active { border-color: var(--primary); background: #e8efff; color: var(--primary-dark); }
 .stage-note { margin: 12px 0 0; }
+
+/* تصنيفات القسم */
+.cats-title { margin: 16px 0 8px; }
+.cat-chips { gap: 8px; }
+a.chip.cat { padding: 8px 14px; font-weight: 700; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+a.chip.cat.active { background: var(--primary); border-color: var(--primary); color: #fff; }

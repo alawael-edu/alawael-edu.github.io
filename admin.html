@@ -45,15 +45,16 @@
       <h3>إضافة مادة</h3>
       <div class="form-row">
         <div><label for="as-teacher">المدرس</label><select id="as-teacher"></select></div>
-        <div><label for="as-name">اسم المادة</label><input type="text" id="as-name" maxlength="80" placeholder="مثال: فيزياء"></div>
+        <div><label for="as-name">اسم المادة (في الابتدائي والإعدادي سيبها فاضية لو هي نفس المادة المختارة)</label><input type="text" id="as-name" maxlength="80" placeholder="مثال: فيزياء"></div>
         <div><label for="as-stage">القسم</label><select id="as-stage"></select></div>
+        <div><label for="as-cat" id="as-cat-label">المادة / الشعبة / الكلية</label><select id="as-cat"></select></div>
         <div><label for="as-grade">الصف (اختياري)</label><input type="text" id="as-grade" maxlength="60" placeholder="مثال: تالتة ثانوي"></div>
       </div>
       <p></p>
       <button type="button" class="btn" id="as-save">إضافة</button>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>المادة</th><th>القسم</th><th>الصف</th><th>المدرس</th><th>الحالة</th><th></th></tr></thead>
+      <thead><tr><th>المادة</th><th>القسم</th><th>التصنيف</th><th>الصف</th><th>المدرس</th><th>الحالة</th><th></th></tr></thead>
       <tbody id="as-rows"></tbody>
     </table></div>
   </section>

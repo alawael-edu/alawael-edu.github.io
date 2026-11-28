@@ -102,27 +102,39 @@
   $('#as-stage').innerHTML = '<option value="">اختار القسم</option>' +
     STAGES.map((x) => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join('');
 
+  function fillCats() {
+    const stg = $('#as-stage').value;
+    const title = { primary: 'المادة', prep: 'المادة', secondary: 'الشعبة', college: 'الكلية' }[stg] || 'المادة / الشعبة / الكلية';
+    $('#as-cat-label').textContent = title;
+    $('#as-cat').innerHTML = '<option value="">اختار ' + (stg ? title : 'القسم الأول') + '</option>' +
+      (STAGE_CATS[stg] || []).map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+  }
+  $('#as-stage').addEventListener('change', fillCats);
+  fillCats();
+
   async function loadSubjects() {
-    const r = await sb.from('subjects').select('id,name,grade,stage,teacher_id,is_active').order('created_at');
+    const r = await sb.from('subjects').select('id,name,grade,stage,category,teacher_id,is_active').order('created_at');
     if (r.error) { toast(errMsg(r.error), 'error'); return; }
     subjects = r.data || [];
     $('#as-rows').innerHTML = subjects.length
       ? subjects.map((s) =>
-          '<tr><td>' + esc(s.name) + '</td><td>' + esc(stageName(s.stage)) + '</td><td>' + esc(s.grade) + '</td><td>' + esc(teacherName(s.teacher_id)) + '</td>' +
+          '<tr><td>' + esc(s.name) + '</td><td>' + esc(stageName(s.stage)) + '</td><td>' + esc(s.category) + '</td><td>' + esc(s.grade) + '</td><td>' + esc(teacherName(s.teacher_id)) + '</td>' +
           '<td>' + (s.is_active ? '<span class="badge new">ظاهرة</span>' : '<span class="badge disabled">مخفية</span>') + '</td>' +
           '<td><button type="button" class="btn btn-ghost btn-sm" data-stoggle="' + esc(s.id) + '">' + (s.is_active ? 'إخفاء' : 'إظهار') + '</button></td></tr>').join('')
-      : '<tr><td colspan="6" class="muted">لسه مفيش مواد.</td></tr>';
+      : '<tr><td colspan="7" class="muted">لسه مفيش مواد.</td></tr>';
     renderSubjectSelects();
   }
 
   $('#as-save').addEventListener('click', async () => {
     const tid = $('#as-teacher').value;
-    const name = $('#as-name').value.trim();
     if (!tid) { toast('اختار المدرس.', 'error'); return; }
-    if (!name) { toast('اكتب اسم المادة.', 'error'); return; }
     const stg = $('#as-stage').value;
     if (!stg) { toast('اختار القسم.', 'error'); return; }
-    const r = await sb.from('subjects').insert({ teacher_id: tid, name: name, stage: stg, grade: $('#as-grade').value.trim() });
+    const catv = $('#as-cat').value;
+    if (!catv) { toast('اختار ' + ($('#as-cat-label').textContent || 'التصنيف') + '.', 'error'); return; }
+    const name = $('#as-name').value.trim() || ((stg === 'primary' || stg === 'prep') ? catv : '');
+    if (!name) { toast('اكتب اسم المادة.', 'error'); return; }
+    const r = await sb.from('subjects').insert({ teacher_id: tid, name: name, stage: stg, category: catv, grade: $('#as-grade').value.trim() });
     if (r.error) { toast(errMsg(r.error), 'error'); return; }
     $('#as-name').value = '';
     $('#as-grade').value = '';

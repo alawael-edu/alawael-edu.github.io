@@ -368,3 +368,28 @@ function setupTabs(onShow) {
   if (btns.length) show(btns[0].dataset.tab);
   return show;
 }
+
+/* تثبيت المنصة كتطبيق على الموبايل */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    if (document.getElementById('install-app')) return;
+    var b = document.createElement('button');
+    b.id = 'install-app'; b.type = 'button'; b.className = 'btn';
+    b.textContent = '📲 ثبّت التطبيق';
+    b.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; b.remove(); });
+    });
+    document.body.appendChild(b);
+  });
+  window.addEventListener('appinstalled', function () {
+    var b = document.getElementById('install-app'); if (b) b.remove();
+  });
+})();

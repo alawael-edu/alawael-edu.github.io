@@ -227,6 +227,7 @@ function renderHeader(ctx, active) {
     links.push(['signup.html', 'حساب جديد', 'signup']);
   }
   STAGES.forEach((s) => links.push(['index.html?stage=' + s[0], s[1], 'stage-' + s[0]]));
+  if (!/AlawaelApp/.test(navigator.userAgent)) links.push(['alawael.apk', '📥 حمّل التطبيق (أندرويد)', 'app']);
   links.push(['index.html#about', 'من نحن', 'about']);
   const nav = links.map((l) =>
     '<a href="' + l[0] + '"' + (l[2] === active ? ' class="active"' : '') + '>' + esc(l[1]) + '</a>'
@@ -393,3 +394,6 @@ function setupTabs(onShow) {
     var b = document.getElementById('install-app'); if (b) b.remove();
   });
 })();
+
+/* جوه التطبيق نفسه: نخفي زرار تحميل التطبيق */
+if (/AlawaelApp/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');

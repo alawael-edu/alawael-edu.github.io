@@ -5,6 +5,8 @@
   const ctx = await initPage({ active: 'home' });
   if (!ctx) return;
   $('#hero-title').textContent = PLATFORM_NAME;
+  $('#about-name').textContent = PLATFORM_NAME;
+  if (CFG.DESIGNER) $('#about-designer').textContent = 'تصميم المنصة: ' + CFG.DESIGNER;
   if (ctx.user) {
     const b = $('#hero-signup');
     b.textContent = 'موادي';

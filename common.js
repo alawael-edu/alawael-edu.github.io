@@ -197,6 +197,7 @@ function renderHeader(ctx, active) {
     links.push(['login.html', 'تسجيل دخول', 'login']);
     links.push(['signup.html', 'حساب جديد', 'signup']);
   }
+  links.push(['index.html#about', 'من نحن', 'about']);
   const nav = links.map((l) =>
     '<a href="' + l[0] + '"' + (l[2] === active ? ' class="active"' : '') + '>' + esc(l[1]) + '</a>'
   ).join('');
@@ -204,15 +205,42 @@ function renderHeader(ctx, active) {
     ? '<span class="who">' + esc((ctx.profile && ctx.profile.full_name) || '') + '</span>' +
       '<button type="button" class="btn btn-ghost btn-sm" id="logout-btn">خروج</button>'
     : '';
+  /* السوشيال والتواصل في القائمة الجانبية */
+  const c = CFG.CONTACT || {};
+  const dg = (v) => String(v || '').replace(/[^0-9]/g, '');
+  const intl = (v) => { const d = dg(v); return d.charAt(0) === '0' ? '2' + d : d; };
+  const safeUrl = (v) => { v = String(v || '').trim(); return /^https:\/\//i.test(v) ? v : ''; };
+  const soc = [];
+  [['FACEBOOK', 'فيسبوك'], ['YOUTUBE', 'يوتيوب'], ['TIKTOK', 'تيك توك'],
+   ['INSTAGRAM', 'إنستجرام'], ['TELEGRAM', 'تيليجرام']].forEach((p) => {
+    const u = safeUrl(c[p[0]]);
+    if (u) soc.push('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + p[1] + '</a>');
+  });
+  if (dg(c.WHATSAPP)) soc.push('<a href="https://wa.me/' + intl(c.WHATSAPP) + '" target="_blank" rel="noopener">واتساب</a>');
+  if (dg(c.PHONE)) soc.push('<a href="tel:+' + intl(c.PHONE) + '">اتصل: <span class="ltr">' + dg(c.PHONE) + '</span></a>');
+  const social = soc.length ? '<div class="side-title">تابعنا وتواصل معانا</div>' + soc.join('') : '';
+  const credit = CFG.DESIGNER ? '<div class="side-credit">تصميم المنصة: ' + esc(CFG.DESIGNER) + '</div>' : '';
   el.innerHTML =
     '<div class="bar">' +
-      '<a class="brand" href="index.html">' + esc(PLATFORM_NAME) + '</a>' +
       '<button type="button" class="menu-btn" id="menu-btn" aria-label="القائمة">☰</button>' +
-      '<nav id="main-nav">' + nav + who + '</nav>' +
-    '</div>';
+      '<a class="brand" href="index.html">' + esc(PLATFORM_NAME) + '</a>' +
+    '</div>' +
+    '<div id="side-overlay"></div>' +
+    '<nav id="main-nav" aria-label="القائمة الجانبية">' +
+      '<div class="side-head"><strong>' + esc(PLATFORM_NAME) + '</strong>' +
+      '<button type="button" class="menu-btn" id="menu-close" aria-label="إغلاق">✕</button></div>' +
+      nav + who + social + credit +
+    '</nav>';
   const lb = $('#logout-btn');
   if (lb) lb.addEventListener('click', logout);
-  $('#menu-btn').addEventListener('click', () => $('#main-nav').classList.toggle('open'));
+  const setOpen = (on) => {
+    $('#main-nav').classList.toggle('open', on);
+    $('#side-overlay').classList.toggle('open', on);
+  };
+  $('#menu-btn').addEventListener('click', () => setOpen(true));
+  $('#menu-close').addEventListener('click', () => setOpen(false));
+  $('#side-overlay').addEventListener('click', () => setOpen(false));
+  $$('#main-nav a').forEach((x) => x.addEventListener('click', () => setOpen(false)));
 }
 
 /*

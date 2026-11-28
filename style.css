@@ -261,3 +261,5 @@ a.chip.pay { background: var(--primary); color: var(--on-primary); text-decorati
 
 /* واجهة المدرس: إخفاء أقسام المنصة وحاجات الطلاب */
 .teacher-view .no-teacher, .teacher-view #mascot { display: none !important; }
+
+.soon-card { text-align: center; font-weight: 700; color: var(--primary-dark); }

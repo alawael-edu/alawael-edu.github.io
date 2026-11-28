@@ -75,7 +75,11 @@ function subjLabel(s) {
           '<span class="small muted">' + esc(subjLabel(s)) + '</span></div></a>';
       }).join('') + '</div></div>';
   });
-  $('#intros').innerHTML = introsHtml || '<p class="muted">' + (stage ? 'لسه مفيش محاضرات تعريفية في القسم ده.' : 'لسه مفيش محاضرات تعريفية.') + '</p>';
+  /* من غير رسايل "لسه مفيش": القسم الفاضي بيختفي، وجوه قسم معين بنكتب "قريبا" */
+  const soon = '<div class="card soon-card">✨ قريبًا إن شاء الله في القسم ده. تابعنا!</div>';
+  $('#intros').innerHTML = introsHtml;
+  $('#intros-title').hidden = !introsHtml;
+  $('#intros').hidden = !introsHtml;
 
   /* المدرسين المشتركين */
   $('#teachers').innerHTML = teachers.length
@@ -92,7 +96,10 @@ function subjLabel(s) {
               : '<span class="chip">' + esc(subjLabel(s)) + '</span>').join('') +
           '</div></div>';
       }).join('')
-    : '<p class="muted">' + (stage ? 'لسه مفيش مدرسين في القسم ده.' : 'لسه مفيش مدرسين مشتركين.') + '</p>';
+    : '';
+  $('#teachers-title').hidden = !teachers.length;
+  $('#teachers').hidden = !teachers.length && !stage;
+  if (!teachers.length && stage) { $('#teachers').className = ''; $('#teachers').innerHTML = soon; }
 })();
 
 

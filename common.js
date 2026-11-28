@@ -118,18 +118,30 @@ const ERR_MAP = [
   ['BAD_COUNT', 'العدد لازم يكون من 1 لـ 1000.'],
   ['BAD_NAME', 'اكتب الاسم.'],
   ['NOT_FOUND', 'العنصر مش موجود.'],
-  ['Invalid login credentials', 'الرقم/الإيميل أو كلمة السر غلط.'],
-  ['User already registered', 'في حساب متسجل بنفس الرقم/الإيميل. جرب تسجل دخول.'],
+  ['Invalid login credentials', 'الإيميل أو كلمة السر غلط.'],
+  ['User already registered', 'الإيميل ده متسجل بيه حساب قبل كده. جرب تسجل دخول.'],
+  ['user_already_exists', 'الإيميل ده متسجل بيه حساب قبل كده. جرب تسجل دخول.'],
+  ['email_exists', 'الإيميل ده متسجل بيه حساب قبل كده. جرب تسجل دخول.'],
+  ['otp_expired', 'الكود غلط أو مدته خلصت. دوس «ابعت الكود تاني» واكتب الكود الجديد.'],
+  ['Token has expired or is invalid', 'الكود غلط أو مدته خلصت. دوس «ابعت الكود تاني» واكتب الكود الجديد.'],
+  ['over_email_send_rate_limit', 'اتبعت رسايل كتير في وقت قصير. استنى شوية وجرب تاني.'],
+  ['rate limit', 'اتبعت رسايل كتير في وقت قصير. استنى شوية وجرب تاني.'],
+  ['For security purposes', 'استنى دقيقة وبعدين اطلب الكود تاني.'],
+  ['email_address_invalid', 'الإيميل ده مش مقبول. اكتب إيميل حقيقي شغال.'],
+  ['Unable to validate email address', 'الإيميل مكتوب غلط. راجعه وجرب تاني.'],
+  ['Error sending confirmation', 'معرفناش نبعت الكود على الإيميل دلوقتي. جرب تاني بعد شوية.'],
   ['Password should be at least', 'كلمة السر قصيرة. خليها 6 حروف أو أكتر.'],
   ['Database error saving new user', 'رقم الموبايل ده مستخدم في حساب تاني.'],
-  ['Email not confirmed', 'الحساب لسه مش متفعّل. (الإدارة: اقفل Confirm email من إعدادات Supabase)'],
+  ['Email not confirmed', 'الإيميل لسه متأكدش. سجل دخول بالإيميل وهنبعتلك كود التأكيد.'],
+  ['email_not_confirmed', 'الإيميل لسه متأكدش. سجل دخول بالإيميل وهنبعتلك كود التأكيد.'],
   ['invalid', 'البيانات المكتوبة مش مقبولة. راجعها وجرب تاني.'],
   ['Failed to fetch', 'مفيش اتصال بالإنترنت أو السيرفر مش بيرد. جرب تاني.']
 ];
 function errMsg(err) {
   const raw = err && (err.message || err.error_description || err.msg) ? String(err.message || err.error_description || err.msg) : String(err || '');
+  const full = (raw + ' ' + (err && err.code ? String(err.code) : '')).toLowerCase();
   for (const pair of ERR_MAP) {
-    if (raw.indexOf(pair[0]) !== -1) return pair[1];
+    if (full.indexOf(pair[0].toLowerCase()) !== -1) return pair[1];
   }
   return 'حصلت مشكلة. جرب تاني. (' + raw.slice(0, 120) + ')';
 }

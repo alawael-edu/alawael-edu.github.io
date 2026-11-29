@@ -55,6 +55,18 @@
     return;
   }
 
+  /* ---------- المحاضرات المدفوعة بتشتغل جوه التطبيق بس (التطبيق بيمنع تصوير الشاشة) ---------- */
+  {
+    const role = ctx.profile ? ctx.profile.role : '';
+    const inApp = /AlawaelApp/.test(navigator.userAgent);
+    if (!current.is_intro && !inApp && role !== 'admin' && role !== 'teacher') {
+      fail('<p><strong>المحاضرات بتتفتح من تطبيق المنصة بس.</strong></p>' +
+        '<p class="small">حمّل التطبيق على موبايل أندرويد، سجل دخول بنفس حسابك، وافتح المحاضرة من جواه.</p>' +
+        '<a class="btn" href="alawael.apk">📥 حمّل التطبيق (أندرويد)</a> <a class="btn btn-ghost" href="my-subjects.html">موادي</a>');
+      return;
+    }
+  }
+
   let subjectLine = '';
   {
     const r = await sb.from('subjects').select('name,grade,teacher:teachers!subjects_teacher_id_fkey(display_name)').eq('id', current.subject_id).maybeSingle();
